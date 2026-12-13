@@ -1,10 +1,22 @@
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from "@expo-google-fonts/inter";
+import { Feather, FontAwesome, FontAwesome6 } from "@expo/vector-icons";
 import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "nativewind";
+import { useEffect, useState } from "react";
 import { FlatList, RefreshControl, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import "../global.css";
 import { appThemeColors, appThemes } from "../theme/app-theme";
+
+SplashScreen.preventAutoHideAsync();
 
 const data = [
   {
@@ -59,9 +71,29 @@ const navigationThemes = {
 };
 
 export default function RootLayout() {
+  const [loaded, error] = useFonts({
+    ...Feather.font,
+    ...FontAwesome.font,
+    ...FontAwesome6.font,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+  const [appReady, setAppReady] = useState(false);
   const { colorScheme } = useColorScheme();
   const scheme = colorScheme ?? "light";
   const backgroundColor = appThemeColors[scheme].background;
+
+  const fontReady = loaded || !!error;
+
+  useEffect(() => {
+    if (!appReady && fontReady) {
+      SplashScreen.hideAsync().then(() => setAppReady(true));
+    }
+  }, [appReady, fontReady]);
+
+  if (!appReady) return null;
 
   return (
     <ThemeProvider value={navigationThemes[scheme]}>
@@ -92,7 +124,9 @@ export default function RootLayout() {
             ItemSeparatorComponent={() => (
               <View style={{ height: 1, backgroundColor: "#333" }} />
             )}
-            ListHeaderComponent={<Text>Header</Text>}
+            ListHeaderComponent={
+              <Text className="font-inter-bold">Header</Text>
+            }
             ListFooterComponent={<Text>Footer</Text>}
             renderItem={({ item }) => (
               <View>
